@@ -8,8 +8,10 @@ permissions:
   contents: read
 
 env:
-  # Pinned desloppify commit (update deliberately; a branch can change under us)
-  DESLOPPIFY_REF: df39a7e478b5e0a131cc8377a0bb1c7286f0bbc5
+  # Pinned desloppify release from PyPI (published versions are immutable).
+  # The Open-Paws/desloppify repo is internal, so CI cannot clone it without
+  # a token, and secrets are not available to Dependabot or fork PRs.
+  DESLOPPIFY_VERSION: "1.0"
 
 jobs:
   quality:
@@ -27,21 +29,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Cache desloppify install
-        id: cache-desloppify
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: /tmp/desloppify
-          key: desloppify-${{ runner.os }}-${{ env.DESLOPPIFY_REF }}
-
-      - name: Clone desloppify
-        if: steps.cache-desloppify.outputs.cache-hit != 'true'
-        run: |
-          git clone --no-recurse-submodules https://github.com/Open-Paws/desloppify.git /tmp/desloppify
-          git -C /tmp/desloppify checkout --detach "${DESLOPPIFY_REF}"
-
       - name: Install desloppify
-        run: pip install "/tmp/desloppify[full]"
+        run: pip install "desloppify[full]==${DESLOPPIFY_VERSION}"
 
       - name: Run quality gate
         run: |
