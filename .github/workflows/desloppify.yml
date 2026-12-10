@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # Pinned desloppify release from PyPI (published versions are immutable).
+  # The Open-Paws/desloppify repo is internal, so CI cannot clone it without
+  # a token, and secrets are not available to Dependabot or fork PRs.
+  DESLOPPIFY_VERSION: "1.0"
+
 jobs:
   quality:
     name: Code Quality Gate (score >= 70)
@@ -15,28 +21,16 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
-      - name: Cache desloppify install
-        id: cache-desloppify
-        uses: actions/cache@v4
-        with:
-          path: /tmp/desloppify
-          key: desloppify-${{ runner.os }}-${{ hashFiles('.github/workflows/desloppify.yml') }}
-
-      - name: Clone desloppify
-        if: steps.cache-desloppify.outputs.cache-hit != 'true'
-        run: |
-          git clone --no-recurse-submodules https://github.com/Open-Paws/desloppify.git /tmp/desloppify
-
       - name: Install desloppify
-        run: pip install "/tmp/desloppify[full]"
+        run: pip install "desloppify[full]==${DESLOPPIFY_VERSION}"
 
       - name: Run quality gate
         run: |
